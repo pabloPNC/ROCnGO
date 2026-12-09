@@ -1148,7 +1148,7 @@ add_tpauc_under_chance_lower_bound.ratio_df <- function(data,
 
   lower_threshold_tpr <- data %>%
     filter(.data$fpr == lower_threshold) %>%
-    slice_min(.data$tpr, n = 1, with_ties = FALSE) %>%
+    slice_min(desc(.data$tpr), n = 1, with_ties = FALSE) %>%
     pull(.data$tpr)
 
   geom_polygon(
