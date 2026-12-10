@@ -116,8 +116,8 @@ add_roi <- function(fpr = NULL, tpr = NULL, show_boundary = TRUE) {
     data = polygons,
     mapping = aes(x = x, y = y, group = group),
     inherit.aes = FALSE,
-    fill = "grey70",
-    alpha = 0.7,
+    fill = "grey",
+    alpha = 0.65,
     show.legend = FALSE
   )
 
