@@ -1,10 +1,10 @@
 plot_roc <- function(data) {
   ggplot(data) +
-    labs(x = "FPR", y = "TPR", color = "Predictor", fill = "Bound")
+    labs(x = "FPR", y = "TPR", color = "Predictor")
 }
 
-add_roc_geom <- function(data, geom, .label) {
-  geom(
+add_geom_point <- function(data, .label) {
+  geom_point(
     data = data,
     mapping = aes(
       x = .data[["fpr"]],
@@ -15,9 +15,26 @@ add_roc_geom <- function(data, geom, .label) {
   )
 }
 
-plot_roc_geom <- function(data, geom, .label) {
+add_geom_path <- function(data, .label) {
+  geom_path(
+    data = data,
+    mapping = aes(
+      x = .data[["fpr"]],
+      y = .data[["tpr"]],
+      color = .label
+    ),
+    linewidth = 0.8
+  )
+}
+
+plot_geom_point <- function(data, .label) {
   plot_roc(data) +
-    add_roc_geom(data, geom, .label)
+    add_geom_point(data, .label)
+}
+
+plot_geom_path <- function(data, .label) {
+  plot_roc(data) +
+    add_geom_path(data, .label)
 }
 
 #' @title Plot classifier points of a ROC curve
@@ -75,7 +92,7 @@ plot_roc_points.ratio_df <- function(data,
                                      predictor = NULL,
                                      .condition = NULL,
                                      .label = NULL) {
-  plot_roc_geom(data, geom_point, .label)
+  plot_geom_point(data, .label)
 }
 
 #' @title Plot a classifier ROC curve
@@ -130,7 +147,7 @@ plot_roc_curve.ratio_df <- function(data,
                                     predictor = NULL,
                                     .condition = NULL,
                                     .label = NULL) {
-  plot_roc_geom(data, geom_path, .label)
+  plot_geom_path(data, .label)
 }
 
 #' @title Show chance line in a ROC plot
@@ -199,7 +216,7 @@ add_roc_curve.ratio_df <- function(data,
                                    predictor = NULL,
                                    .condition = NULL,
                                    .label = NULL) {
-  add_roc_geom(data, geom_path, .label)
+  add_geom_path(data, .label)
 }
 
 #' @title Add ROC points plot to an existing one
@@ -254,7 +271,7 @@ add_roc_points.ratio_df <- function(data,
                                     predictor = NULL,
                                     .condition = NULL,
                                     .label = NULL) {
-  add_roc_geom(data, geom_point, .label)
+  add_geom_point(data, .label)
 }
 
 #' @rdname plot_thresholds
@@ -388,7 +405,7 @@ add_partial_roc_curve.ratio_df <- function(data,
   } else if (ratio == "fpr") {
     data <- filter(data, .data[["fpr"]] <= threshold)
   }
-  add_roc_geom(data, geom_path, .label)
+  add_geom_path(data, .label)
 }
 
 #' @title Add points in a section of a ROC curve to an existing plot
@@ -480,7 +497,7 @@ add_partial_roc_points.ratio_df <- function(data,
     data <- filter(data, .data[["fpr"]] <= threshold)
   }
 
-  add_roc_geom(data, geom_point, .label)
+  add_geom_point(data, .label)
 }
 
 
@@ -627,11 +644,13 @@ add_fpauc_partially_proper_lower_bound.ratio_df <- function(data,
                                                             .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " FpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(threshold, 1, 1),
       y = c(threshold, 1, threshold)
@@ -645,6 +664,7 @@ add_fpauc_partially_proper_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @rdname fpauc_lower_bounds
@@ -721,13 +741,15 @@ add_fpauc_concave_lower_bound.ratio_df <- function(data,
                                                    .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " FpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
   threshold_fpr <- data[["fpr"]][1]
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(threshold_fpr, 1, 1),
       y = c(threshold, threshold, 1)
@@ -741,6 +763,7 @@ add_fpauc_concave_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @title Add FpAUC lower bound to a ROC plot
@@ -896,8 +919,10 @@ add_tpauc_concave_lower_bound.ratio_df <- function(data,
                                                    .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " TpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
   lower_threshold_tpr <- data %>%
@@ -909,7 +934,7 @@ add_tpauc_concave_lower_bound.ratio_df <- function(data,
     slice_max(.data$tpr, n = 1, with_ties = FALSE) %>%
     pull(.data$tpr)
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(
         lower_threshold,
@@ -928,6 +953,7 @@ add_tpauc_concave_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @rdname tpauc_lower_bounds
@@ -1010,8 +1036,10 @@ add_tpauc_partially_proper_lower_bound.ratio_df <- function(data,
                                                             .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " TpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
   lower_threshold_tpr <- data %>%
@@ -1050,7 +1078,7 @@ add_tpauc_partially_proper_lower_bound.ratio_df <- function(data,
     )
   }
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = bound_points,
     mapping = aes(
       .data$x,
@@ -1061,6 +1089,7 @@ add_tpauc_partially_proper_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @rdname tpauc_lower_bounds
@@ -1142,8 +1171,10 @@ add_tpauc_under_chance_lower_bound.ratio_df <- function(data,
                                                         .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " TpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
   lower_threshold_tpr <- data %>%
@@ -1151,7 +1182,7 @@ add_tpauc_under_chance_lower_bound.ratio_df <- function(data,
     slice_min(desc(.data$tpr), n = 1, with_ties = FALSE) %>%
     pull(.data$tpr)
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(
         lower_threshold,
@@ -1170,6 +1201,7 @@ add_tpauc_under_chance_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @title Add TpAUC lower bound to a ROC plot
@@ -1354,11 +1386,13 @@ add_npauc_lower_bound.ratio_df <- function(data,
                                            .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " NpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(threshold, 1, 1),
       y = c(threshold, 1, threshold)
@@ -1372,6 +1406,7 @@ add_npauc_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @rdname npauc_lower_bounds
@@ -1445,11 +1480,13 @@ add_npauc_normalized_lower_bound.ratio_df <- function(data,
                                                       .label = NULL) {
   if (!is.null(.label)) {
     fill <- str_c(.label, " NpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(0, 1, 1),
       y = c(threshold, 1, threshold)
@@ -1463,6 +1500,7 @@ add_npauc_normalized_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @title Add SpAUC lower bound to a ROC plot
@@ -1566,12 +1604,14 @@ add_spauc_lower_bound.ratio_df <- function(data,
 
   if (!is.null(.label)) {
     fill <- str_c(.label, " SpAUC lower bound")
+    fill_lab <- labs(fill = "Bound")
   } else {
     fill <- NULL
+    fill_lab <- NULL
   }
 
 
-  geom_polygon(
+  geom <- geom_polygon(
     data = tibble(
       x = c(
         lower_threshold,
@@ -1592,6 +1632,7 @@ add_spauc_lower_bound.ratio_df <- function(data,
     alpha = 1 / 5,
     linetype = "solid"
   )
+  list(geom, fill_lab)
 }
 
 #' @title Hide legend in a ROC plot
