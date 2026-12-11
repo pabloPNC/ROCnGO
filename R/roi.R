@@ -117,7 +117,7 @@ add_roi <- function(fpr = NULL, tpr = NULL, show_boundary = TRUE) {
     mapping = aes(x = x, y = y, group = group),
     inherit.aes = FALSE,
     fill = "grey",
-    alpha = 0.65,
+    alpha = 0.45,
     show.legend = FALSE
   )
 
