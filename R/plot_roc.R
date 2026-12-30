@@ -604,7 +604,7 @@ plot_partial_roc_points <- function(data,
       ratio = ratio,
       threshold = threshold,
       .condition = .condition,
-      .interp = TRUE,
+      .interp = .interp,
       .label = .label
     )
 }
