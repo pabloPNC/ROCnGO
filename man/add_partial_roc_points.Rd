@@ -11,6 +11,7 @@ add_partial_roc_points(
   ratio,
   threshold,
   .condition = NULL,
+  .interp = TRUE,
   .label = NULL
 )
 }

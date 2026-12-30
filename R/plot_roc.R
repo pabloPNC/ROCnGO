@@ -340,6 +340,7 @@ add_partial_roc_curve <- function(data,
                                   ratio,
                                   threshold,
                                   .condition = NULL,
+                                  .interp = TRUE,
                                   .label = NULL) {
   UseMethod("add_partial_roc_curve", data)
 }
@@ -431,6 +432,7 @@ add_partial_roc_points <- function(data,
                                    ratio,
                                    threshold,
                                    .condition = NULL,
+                                   .interp = TRUE,
                                    .label = NULL) {
   UseMethod("add_partial_roc_points", data)
 }
@@ -442,6 +444,7 @@ add_partial_roc_points.data.frame <- function(data,
                                               ratio,
                                               threshold,
                                               .condition = NULL,
+                                              .interp = TRUE,
                                               .label = NULL) {
   if (is.null(.label)) {
     predictor_name <- as_name(enquo(predictor))
@@ -459,6 +462,7 @@ add_partial_roc_points.data.frame <- function(data,
     ratio = ratio,
     threshold = threshold,
     .condition = .condition,
+    .interp = .interp,
     .label = predictor_name
   )
 }
@@ -470,8 +474,33 @@ add_partial_roc_points.NULL <- function(data,
                                         ratio,
                                         threshold,
                                         .condition = NULL,
+                                        .interp = TRUE,
                                         .label = NULL) {
-  data <- roc_points(NULL, response, predictor, .condition)
+  if (.interp == FALSE) {
+    data <- roc_points(NULL, response, predictor, .condition)
+  } else if (.interp == TRUE) {
+    if (ratio == "tpr") {
+      data <- calc_partial_roc_points(
+        NULL,
+        response,
+        predictor,
+        lower_threshold = threshold,
+        upper_threshold = 1,
+        ratio = "tpr",
+        .condition = .condition
+      )
+    } else if (ratio == "fpr") {
+      data <- calc_partial_roc_points(
+        NULL,
+        response,
+        predictor,
+        lower_threshold = 0,
+        upper_threshold = threshold,
+        ratio = "fpr",
+        .condition = .condition
+      )
+    }
+  }
   add_partial_roc_points.ratio_df(
     data = data,
     response = response,
@@ -479,6 +508,7 @@ add_partial_roc_points.NULL <- function(data,
     ratio = ratio,
     threshold = threshold,
     .condition = .condition,
+    .interp = .interp,
     .label = .label
   )
 }
@@ -490,13 +520,15 @@ add_partial_roc_points.ratio_df <- function(data,
                                             ratio,
                                             threshold,
                                             .condition = NULL,
+                                            .interp = TRUE,
                                             .label = NULL) {
-  if (ratio == "tpr") {
-    data <- filter(data, .data[["tpr"]] >= threshold)
-  } else if (ratio == "fpr") {
-    data <- filter(data, .data[["fpr"]] <= threshold)
+  if (.interp == FALSE) {
+    if (ratio == "tpr") {
+      data <- filter(data, .data[["tpr"]] >= threshold)
+    } else if (ratio == "fpr") {
+      data <- filter(data, .data[["fpr"]] <= threshold)
+    }
   }
-
   add_geom_point(data, .label)
 }
 
@@ -523,6 +555,7 @@ plot_partial_roc_curve <- function(data,
                                    ratio,
                                    threshold,
                                    .condition = NULL,
+                                   .interp = TRUE,
                                    .label = NULL) {
   plot_roc(data) +
     add_partial_roc_curve(
@@ -532,6 +565,7 @@ plot_partial_roc_curve <- function(data,
       ratio = ratio,
       threshold = threshold,
       .condition = .condition,
+      .interp = TRUE,
       .label = .label
     )
 }
@@ -560,6 +594,7 @@ plot_partial_roc_points <- function(data,
                                     ratio,
                                     threshold,
                                     .condition = NULL,
+                                    .interp = TRUE,
                                     .label = NULL) {
   plot_roc(data) +
     add_partial_roc_points(
@@ -569,6 +604,7 @@ plot_partial_roc_points <- function(data,
       ratio = ratio,
       threshold = threshold,
       .condition = .condition,
+      .interp = TRUE,
       .label = .label
     )
 }
