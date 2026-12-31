@@ -164,7 +164,8 @@ calc_partial_roc_points <- function(data = NULL,
                                     lower_threshold,
                                     upper_threshold,
                                     ratio,
-                                    .condition = NULL) {
+                                    .condition = NULL,
+                                    .interp = TRUE) {
   UseMethod("calc_partial_roc_points", data)
 }
 
@@ -175,9 +176,11 @@ calc_partial_roc_points.ratio_df <- function(data = NULL,
                                              lower_threshold,
                                              upper_threshold,
                                              ratio,
-                                             .condition = NULL) {
+                                             .condition = NULL,
+                                             .interp = TRUE) {
   ratios <- c("tpr", "fpr")
   int_ratio <- ratios[ratio != ratios]
+  # gets indices of the ratio within the region
   indexes <- calc_indexes(
     data[[ratio]], lower_threshold, upper_threshold
   )
@@ -217,7 +220,8 @@ calc_partial_roc_points.NULL <- function(data = NULL,
                                          lower_threshold,
                                          upper_threshold,
                                          ratio,
-                                         .condition = NULL) {
+                                         .condition = NULL,
+                                         .interp = TRUE) {
   ratios <- roc_points(
     data = data,
     response = response,
@@ -240,7 +244,8 @@ calc_partial_roc_points.data.frame <- function(data = NULL,
                                                lower_threshold,
                                                upper_threshold,
                                                ratio,
-                                               .condition = NULL) {
+                                               .condition = NULL,
+                                               .interp = TRUE) {
   response <- pull(data, {{ response }})
   predictor <- pull(data, {{ predictor }})
   calc_partial_roc_points.NULL(
